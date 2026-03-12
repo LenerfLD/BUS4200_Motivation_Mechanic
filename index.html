@@ -1,0 +1,844 @@
+<!doctype html>
+<html lang="en">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Motivation Mechanic: EIV Troubleshooting Lab</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap');
+
+    * {
+      font-family: 'Poppins', sans-serif;
+    }
+
+    :root {
+      --primary-yellow: #FFE600;
+      --gradient-yellow-start: #FFF56D;
+      --gradient-yellow-end: #FEEB00;
+      --black: #000000;
+      --white: #FFFFFF;
+      --accent-blue: #0094FF;
+      --accent-purple: #7E2EEF;
+      --accent-pink: #FF2D7A;
+      --accent-green: #8DDE00;
+      --slate-dark: #1e293b;
+      --slate-med: #475569;
+      --slate-light: #e2e8f0;
+      --industrial-orange: #FF8C42;
+    }
+
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    }
+
+    .app-wrapper {
+      height: 100%;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+
+    /* Yellow gradient backgrounds for sections */
+    .section-gradient {
+      background: linear-gradient(135deg, var(--gradient-yellow-start) 0%, var(--gradient-yellow-end) 100%);
+    }
+
+    /* Motion chain chain animation */
+    @keyframes pulse-flow {
+      0%, 100% {
+        opacity: 1;
+      }
+      50% {
+        opacity: 0.4;
+      }
+    }
+
+    .flow-pulse {
+      animation: pulse-flow 1.5s ease-in-out infinite;
+    }
+
+    /* Arrow animation */
+    @keyframes arrow-move {
+      0% {
+        transform: translateX(0);
+        opacity: 0;
+      }
+      10% {
+        opacity: 1;
+      }
+      90% {
+        opacity: 1;
+      }
+      100% {
+        transform: translateX(100%);
+        opacity: 0;
+      }
+    }
+
+    .arrow-animate {
+      animation: arrow-move 2s ease-in-out forwards;
+    }
+
+    /* Status light animations */
+    @keyframes status-glow {
+      0%, 100% {
+        box-shadow: 0 0 0 0 currentColor;
+      }
+      50% {
+        box-shadow: 0 0 0 4px rgba(255, 0, 0, 0.3);
+      }
+    }
+
+    .status-glow {
+      animation: status-glow 1.5s ease-in-out infinite;
+    }
+
+    /* Card fade-in */
+    @keyframes fade-in {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .fade-in {
+      animation: fade-in 0.5s ease-out;
+    }
+
+    /* Slide down transition */
+    @keyframes slide-down {
+      from {
+        opacity: 0;
+        transform: translateY(-20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .slide-down {
+      animation: slide-down 0.4s ease-out;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    /* Status indicator styles */
+    .status-light {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      display: inline-block;
+      margin-right: 8px;
+    }
+
+    .status-light.active {
+      background-color: var(--accent-green);
+      box-shadow: 0 0 8px var(--accent-green);
+    }
+
+    .status-light.broken {
+      background-color: #ef4444;
+      box-shadow: 0 0 8px #ef4444;
+    }
+
+    /* Chain link visual */
+    .chain-link {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      position: relative;
+    }
+
+    .chain-connector {
+      flex: 1;
+      height: 3px;
+      background: var(--slate-light);
+      position: relative;
+    }
+
+    .chain-connector.active {
+      background: var(--accent-green);
+      box-shadow: 0 0 6px var(--accent-green);
+    }
+
+    .chain-node {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 3px solid var(--slate-dark);
+      background: var(--white);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    /* Button styles */
+    .btn-primary {
+      background: var(--primary-yellow);
+      color: var(--black);
+      font-weight: 600;
+      padding: 12px 24px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(255, 230, 0, 0.3);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+    .btn-option {
+      background: var(--white);
+      border: 2px solid var(--slate-light);
+      padding: 16px 20px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-align: left;
+      font-weight: 500;
+    }
+
+    .btn-option:hover {
+      border-color: var(--primary-yellow);
+      background: rgba(255, 230, 0, 0.05);
+      transform: translateX(4px);
+    }
+
+    .btn-option.selected {
+      background: var(--primary-yellow);
+      border-color: var(--primary-yellow);
+      color: var(--black);
+      font-weight: 600;
+    }
+
+    /* Score display */
+    .score-display {
+      font-size: 48px;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--primary-yellow) 0%, var(--accent-green) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* Employee card */
+    .employee-card {
+      background: var(--white);
+      border-radius: 12px;
+      padding: 24px;
+      border-left: 4px solid var(--slate-dark);
+      transition: all 0.3s ease;
+    }
+
+    .employee-card.active {
+      border-left-color: var(--primary-yellow);
+      box-shadow: 0 8px 24px rgba(255, 230, 0, 0.15);
+    }
+
+    /* Mechanical gauge */
+    .gauge {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      border: 4px solid var(--industrial-orange);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--white);
+      position: relative;
+      font-weight: 700;
+      font-size: 24px;
+    }
+
+    .gauge::after {
+      content: '';
+      position: absolute;
+      width: 3px;
+      height: 40px;
+      background: var(--industrial-orange);
+      transform-origin: bottom center;
+      bottom: 50%;
+      transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .gauge.active::after {
+      transform: rotate(180deg);
+    }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body>
+  <div class="app-wrapper bg-gradient-to-b from-slate-900 to-black"><!-- SCENE 1: Welcome -->
+   <div id="scene-welcome" class="scene flex-1 flex flex-col items-center justify-center px-6 py-12">
+    <div class="max-w-2xl w-full fade-in">
+     <div class="mb-8">
+      <h1 class="text-5xl font-black text-white mb-4">Motivation Mechanic</h1>
+      <h2 class="text-2xl font-bold" style="color: var(--primary-yellow);">EIV Troubleshooting Lab</h2>
+     </div>
+     <div class="bg-white rounded-12 p-8 mb-8 shadow-lg">
+      <p class="text-slate-700 text-lg mb-6 leading-relaxed">Your job as a manager is to fix the <strong>motivation chain</strong> for your team. When effort doesn't lead to performance, and performance doesn't lead to rewards, motivation breaks down.</p>
+      <div class="bg-gradient-to-r from-yellow-100 to-yellow-50 rounded-10 p-6 mb-6 border-l-4" style="border-left-color: var(--primary-yellow)">
+       <p class="text-black font-600 mb-2">The Expectancy Model: Motivation = E × I × V</p>
+       <ul class="text-sm text-slate-700 space-y-2">
+        <li><strong>Expectancy (E):</strong> Can I do this? (Do they have tools &amp; training?)</li>
+        <li><strong>Instrumentality (I):</strong> Will I get rewarded? (Do they trust the link?)</li>
+        <li><strong>Valence (V):</strong> Do I want the reward? (Is it meaningful to them?)</li>
+       </ul>
+      </div>
+      <p class="text-slate-600 text-sm mb-6">If any link breaks, motivation drops to zero. Let's fix three real scenarios.</p><button class="btn-primary w-full py-3 text-lg" onclick="goToScene('scene-lab')"> Start Troubleshooting </button>
+     </div>
+    </div>
+   </div><!-- SCENE 2: Lab - Employee Selection -->
+   <div id="scene-lab" class="scene hidden flex-1 flex flex-col px-6 py-12 overflow-y-auto">
+    <div class="max-w-4xl w-full mx-auto">
+     <div class="mb-8">
+      <h1 class="text-4xl font-black text-white mb-2">Select an Employee</h1>
+      <p class="text-slate-400">Each has a broken link in their motivation chain</p>
+     </div>
+     <div class="grid md:grid-cols-3 gap-6 mb-8"><!-- Employee A -->
+      <div class="employee-card fade-in cursor-pointer hover:shadow-xl transition-all" onclick="selectEmployee('A')" style="border-left-color: var(--accent-blue)">
+       <div class="flex items-center gap-3 mb-4">
+        <div class="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center font-bold text-blue-600">
+         A
+        </div>
+        <div>
+         <h3 class="font-bold text-black">Alex</h3>
+         <p class="text-sm text-slate-500">Sales Team</p>
+        </div>
+       </div>
+       <p class="text-slate-700 mb-4 text-sm leading-relaxed">Wants to hit targets but lacks the CRM training. Can't convert leads into sales.</p>
+       <div class="inline-block px-3 py-1 rounded-full text-xs font-600" style="background: rgba(0, 148, 255, 0.1); color: var(--accent-blue)">
+        Low Expectancy
+       </div>
+      </div><!-- Employee B -->
+      <div class="employee-card fade-in cursor-pointer hover:shadow-xl transition-all" onclick="selectEmployee('B')" style="border-left-color: var(--accent-purple); animation-delay: 0.1s">
+       <div class="flex items-center gap-3 mb-4">
+        <div class="w-12 h-12 rounded-full bg-purple-100 flex items-center justify-center font-bold text-purple-600">
+         B
+        </div>
+        <div>
+         <h3 class="font-bold text-black">Blair</h3>
+         <p class="text-sm text-slate-500">Operations</p>
+        </div>
+       </div>
+       <p class="text-slate-700 mb-4 text-sm leading-relaxed">Delivered projects early twice. Never saw the promised bonus. Now doesn't bother.</p>
+       <div class="inline-block px-3 py-1 rounded-full text-xs font-600" style="background: rgba(126, 46, 239, 0.1); color: var(--accent-purple)">
+        Low Instrumentality
+       </div>
+      </div><!-- Employee C -->
+      <div class="employee-card fade-in cursor-pointer hover:shadow-xl transition-all" onclick="selectEmployee('C')" style="border-left-color: var(--accent-pink); animation-delay: 0.2s">
+       <div class="flex items-center gap-3 mb-4">
+        <div class="w-12 h-12 rounded-full bg-pink-100 flex items-center justify-center font-bold text-pink-600">
+         C
+        </div>
+        <div>
+         <h3 class="font-bold text-black">Casey</h3>
+         <p class="text-sm text-slate-500">Product Team</p>
+        </div>
+       </div>
+       <p class="text-slate-700 mb-4 text-sm leading-relaxed">Won "Employee of the Month" trophy. Appreciated the recognition, but needs flexible hours.</p>
+       <div class="inline-block px-3 py-1 rounded-full text-xs font-600" style="background: rgba(255, 45, 122, 0.1); color: var(--accent-pink)">
+        Low Valence
+       </div>
+      </div>
+     </div><button class="btn-primary px-6 py-2 text-sm" onclick="goToScene('scene-welcome')"> ← Back </button>
+    </div>
+   </div><!-- SCENE 3: Motivation Chain HUD & Diagnosis -->
+   <div id="scene-diagnosis" class="scene hidden flex-1 flex flex-col px-6 py-12 overflow-y-auto">
+    <div class="max-w-4xl w-full mx-auto"><!-- Header -->
+     <div class="mb-8 slide-down"><button class="text-yellow-300 hover:text-yellow-200 text-sm font-600 mb-4" onclick="goToScene('scene-lab')"> ← Select Different Employee </button>
+      <h1 class="text-4xl font-black text-white mb-2" id="diagnosis-title">Diagnosing Alex</h1>
+      <p class="text-slate-400" id="diagnosis-subtitle">Effort → Performance → Reward</p>
+     </div><!-- Motivation Chain Visual -->
+     <div class="bg-white rounded-12 p-8 mb-8 shadow-lg fade-in">
+      <h3 class="text-sm font-bold text-slate-600 uppercase tracking-wide mb-6">Motivation Chain Status</h3><!-- Chain visualization -->
+      <div class="flex items-center gap-4 mb-8"><!-- Effort node -->
+       <div class="flex flex-col items-center">
+        <div class="chain-node" style="background: var(--accent-blue); color: white; border-color: var(--slate-dark)"><i data-lucide="zap" style="width: 24px; height: 24px"></i>
+        </div>
+        <p class="text-xs font-600 text-slate-600 mt-2 uppercase tracking-wide">Effort</p>
+       </div><!-- Connector 1: Expectancy -->
+       <div class="flex-1">
+        <div class="chain-connector" id="connector-expectancy"></div>
+        <p class="text-xs font-600 mt-2 uppercase tracking-wide" id="status-expectancy" style="color: var(--slate-med)">Expectancy</p>
+       </div><!-- Performance node -->
+       <div class="flex flex-col items-center">
+        <div class="chain-node" style="background: var(--accent-green); color: white; border-color: var(--slate-dark)"><i data-lucide="trending-up" style="width: 24px; height: 24px"></i>
+        </div>
+        <p class="text-xs font-600 text-slate-600 mt-2 uppercase tracking-wide">Performance</p>
+       </div><!-- Connector 2: Instrumentality -->
+       <div class="flex-1">
+        <div class="chain-connector" id="connector-instrumentality"></div>
+        <p class="text-xs font-600 mt-2 uppercase tracking-wide" id="status-instrumentality" style="color: var(--slate-med)">Instrumentality</p>
+       </div><!-- Reward node -->
+       <div class="flex flex-col items-center">
+        <div class="chain-node" style="background: var(--primary-yellow); color: var(--black); border-color: var(--slate-dark)"><i data-lucide="award" style="width: 24px; height: 24px"></i>
+        </div>
+        <p class="text-xs font-600 text-slate-600 mt-2 uppercase tracking-wide">Reward</p>
+       </div><!-- Connector 3: Valence -->
+       <div class="flex-1">
+        <div class="chain-connector" id="connector-valence"></div>
+        <p class="text-xs font-600 mt-2 uppercase tracking-wide" id="status-valence" style="color: var(--slate-med)">Valence</p>
+       </div>
+      </div><!-- Motivation Score -->
+      <div class="bg-slate-100 rounded-10 p-6 text-center">
+       <p class="text-sm text-slate-600 uppercase tracking-wide font-600 mb-2">Motivation Score (E × I × V)</p>
+       <div class="score-display" id="motivation-score">
+        0
+       </div>
+       <p class="text-xs text-slate-500 mt-2">Fix the broken links to increase motivation</p>
+      </div>
+     </div><!-- Problem Statement -->
+     <div class="bg-gradient-to-r from-red-50 to-red-50 rounded-12 p-6 mb-8 border-l-4 border-red-400 fade-in">
+      <p class="font-600 text-red-900 mb-2">⚠ Problem Identified:</p>
+      <p class="text-red-800 text-sm leading-relaxed" id="problem-statement">Employee lacks training and tools to succeed at their role.</p>
+     </div><!-- Fix-It Menu -->
+     <div class="mb-8 fade-in">
+      <h3 class="text-sm font-bold text-slate-300 uppercase tracking-wide mb-4">Select Your Intervention</h3>
+      <div class="space-y-3"><button class="btn-option w-full" onclick="selectFix('A')">
+        <div class="flex items-start gap-3"><i data-lucide="wrench" style="width: 20px; height: 20px; flex-shrink: 0; margin-top: 2px"></i>
+         <div class="text-left">
+          <p class="font-600">Provide Resources &amp; Guidance</p>
+          <p class="text-xs text-slate-500 mt-1">Offer training, tools, and mentorship</p>
+         </div>
+        </div></button> <button class="btn-option w-full" onclick="selectFix('B')">
+        <div class="flex items-start gap-3"><i data-lucide="link" style="width: 20px; height: 20px; flex-shrink: 0; margin-top: 2px"></i>
+         <div class="text-left">
+          <p class="font-600">Clarify Performance-Reward Links</p>
+          <p class="text-xs text-slate-500 mt-1">Show concrete examples and commit to rewards</p>
+         </div>
+        </div></button> <button class="btn-option w-full" onclick="selectFix('C')">
+        <div class="flex items-start gap-3"><i data-lucide="heart" style="width: 20px; height: 20px; flex-shrink: 0; margin-top: 2px"></i>
+         <div class="text-left">
+          <p class="font-600">Identify Desired Rewards</p>
+          <p class="text-xs text-slate-500 mt-1">Ask what rewards matter to them personally</p>
+         </div>
+        </div></button>
+      </div>
+     </div><button class="btn-primary w-full py-3" onclick="submitFix()" id="submit-fix-btn"> Apply Fix </button>
+    </div>
+   </div><!-- SCENE 4: Result & Chain Animation -->
+   <div id="scene-result" class="scene hidden flex-1 flex flex-col px-6 py-12 overflow-y-auto">
+    <div class="max-w-4xl w-full mx-auto"><!-- Result Header -->
+     <div class="mb-8 slide-down">
+      <h1 class="text-4xl font-black text-white mb-2" id="result-title">Fix Applied!</h1>
+      <p class="text-slate-400" id="result-subtitle">Watch the motivation chain activate...</p>
+     </div><!-- Success Message -->
+     <div class="bg-gradient-to-r from-green-50 to-green-50 rounded-12 p-6 mb-8 border-l-4 border-green-400 fade-in">
+      <p class="font-600 text-green-900 mb-2">✓ Correct Intervention!</p>
+      <p class="text-green-800 text-sm leading-relaxed" id="success-message">You provided the resources needed to boost expectancy.</p>
+     </div><!-- Chain Animation -->
+     <div class="bg-white rounded-12 p-8 mb-8 shadow-lg fade-in">
+      <h3 class="text-sm font-bold text-slate-600 uppercase tracking-wide mb-6">Motivation Chain Activated</h3>
+      <div class="flex items-center gap-4 mb-8"><!-- Effort node -->
+       <div class="flex flex-col items-center">
+        <div class="chain-node" style="background: var(--accent-blue); color: white; border-color: var(--slate-dark)"><i data-lucide="zap" style="width: 24px; height: 24px"></i>
+        </div>
+        <p class="text-xs font-600 text-slate-600 mt-2 uppercase tracking-wide">Effort</p>
+       </div><!-- Connector 1 -->
+       <div class="flex-1 relative">
+        <div class="chain-connector active"></div>
+        <p class="text-xs font-600 mt-2 uppercase tracking-wide" style="color: var(--accent-green)">✓ Expectancy</p>
+        <div id="arrow-1" style="position: absolute; top: -8px; left: 0; font-size: 20px; color: var(--accent-green)">
+         →
+        </div>
+       </div><!-- Performance node -->
+       <div class="flex flex-col items-center">
+        <div class="chain-node" style="background: var(--accent-green); color: white; border-color: var(--slate-dark)"><i data-lucide="trending-up" style="width: 24px; height: 24px"></i>
+        </div>
+        <p class="text-xs font-600 text-slate-600 mt-2 uppercase tracking-wide">Performance</p>
+       </div><!-- Connector 2 -->
+       <div class="flex-1 relative">
+        <div class="chain-connector active"></div>
+        <p class="text-xs font-600 mt-2 uppercase tracking-wide" style="color: var(--accent-green)">✓ Instrumentality</p>
+        <div id="arrow-2" style="position: absolute; top: -8px; left: 0; font-size: 20px; color: var(--accent-green)">
+         →
+        </div>
+       </div><!-- Reward node -->
+       <div class="flex flex-col items-center">
+        <div class="chain-node" style="background: var(--primary-yellow); color: var(--black); border-color: var(--slate-dark)"><i data-lucide="award" style="width: 24px; height: 24px"></i>
+        </div>
+        <p class="text-xs font-600 text-slate-600 mt-2 uppercase tracking-wide">Reward</p>
+       </div><!-- Connector 3 -->
+       <div class="flex-1 relative">
+        <div class="chain-connector active"></div>
+        <p class="text-xs font-600 mt-2 uppercase tracking-wide" style="color: var(--accent-green)">✓ Valence</p>
+        <div id="arrow-3" style="position: absolute; top: -8px; left: 0; font-size: 20px; color: var(--accent-green)">
+         →
+        </div>
+       </div>
+      </div><!-- Motivation Score -->
+      <div class="bg-gradient-to-r from-green-100 to-green-50 rounded-10 p-6 text-center">
+       <p class="text-sm text-slate-600 uppercase tracking-wide font-600 mb-2">Motivation Score</p>
+       <div class="score-display" id="final-motivation-score">
+        100
+       </div>
+       <p class="text-xs text-slate-600 mt-2">All links fixed! Employee is now motivated.</p>
+      </div>
+     </div><!-- Next: Reinforcement Schedule --> <button class="btn-primary w-full py-3 text-lg mb-4" onclick="goToScene('scene-reinforcement')"> Choose Reinforcement Schedule </button> <button class="text-slate-400 hover:text-slate-200 text-sm py-2" onclick="goToScene('scene-lab')"> ← Try Another Employee </button>
+    </div>
+   </div><!-- SCENE 5: Reinforcement Schedule -->
+   <div id="scene-reinforcement" class="scene hidden flex-1 flex flex-col px-6 py-12 overflow-y-auto">
+    <div class="max-w-4xl w-full mx-auto">
+     <div class="mb-8 slide-down">
+      <h1 class="text-4xl font-black text-white mb-2">Sustain the Motivation</h1>
+      <p class="text-slate-400">Choose a reinforcement schedule to maintain performance long-term</p>
+     </div>
+     <div class="grid md:grid-cols-2 gap-6 mb-8"><!-- Continuous Schedule -->
+      <div class="bg-white rounded-12 p-8 cursor-pointer hover:shadow-xl transition-all fade-in" onclick="selectSchedule('continuous')" id="schedule-continuous">
+       <div class="flex items-center gap-3 mb-4">
+        <div class="w-12 h-12 rounded-full" style="background: var(--primary-yellow); display: flex; align-items: center; justify-content: center; font-weight: 700">
+         ⚡
+        </div>
+        <h3 class="text-2xl font-bold text-black">Continuous</h3>
+       </div>
+       <p class="text-slate-700 mb-6 leading-relaxed">Reward every time the desired behavior happens. Builds habit quickly.</p>
+       <ul class="space-y-2 text-sm text-slate-600">
+        <li>✓ Fast learning curve</li>
+        <li>✓ High initial engagement</li>
+        <li>✗ Needs constant supervision</li>
+        <li>✗ Can cause burnout if withdrawn</li>
+       </ul>
+      </div><!-- Variable Schedule -->
+      <div class="bg-white rounded-12 p-8 cursor-pointer hover:shadow-xl transition-all fade-in" onclick="selectSchedule('variable')" id="schedule-variable" style="animation-delay: 0.1s">
+       <div class="flex items-center gap-3 mb-4">
+        <div class="w-12 h-12 rounded-full" style="background: var(--accent-green); display: flex; align-items: center; justify-content: center; font-weight: 700; color: white">
+         🎲
+        </div>
+        <h3 class="text-2xl font-bold text-black">Variable</h3>
+       </div>
+       <p class="text-slate-700 mb-6 leading-relaxed">Reward at unpredictable intervals. Creates sustained, resilient performance.</p>
+       <ul class="space-y-2 text-sm text-slate-600">
+        <li>✓ Sustained performance</li>
+        <li>✓ Resistant to extinction</li>
+        <li>✓ Lower maintenance</li>
+        <li>✗ Takes longer to build habit</li>
+       </ul>
+      </div>
+     </div><button class="btn-primary w-full py-3 text-lg" onclick="submitSchedule()" id="submit-schedule-btn"> Apply Schedule </button> <button class="text-slate-400 hover:text-slate-200 text-sm py-2 mt-4" onclick="goToScene('scene-result')"> ← Back </button>
+    </div>
+   </div><!-- SCENE 6: Summary & Key Takeaway -->
+   <div id="scene-summary" class="scene hidden flex-1 flex flex-col px-6 py-12 overflow-y-auto">
+    <div class="max-w-4xl w-full mx-auto">
+     <div class="mb-8 slide-down">
+      <h1 class="text-4xl font-black text-white mb-2">Your Manager Toolkit</h1>
+      <p class="text-slate-400">The three links of motivation explained</p>
+     </div><!-- Key Takeaway Card -->
+     <div class="bg-gradient-to-r from-yellow-100 to-yellow-50 rounded-12 p-8 mb-8 border-l-4 fade-in" style="border-left-color: var(--primary-yellow)">
+      <h2 class="text-2xl font-black text-black mb-4">A Manager's Primary Job</h2>
+      <p class="text-slate-800 mb-6 leading-relaxed">Your job isn't to motivate people—it's to <strong>clarify the mental links</strong> between effort, performance, and rewards. When these three connections are strong, motivation happens naturally.</p>
+      <p class="text-slate-700 font-600">The formula is simple: <strong>Motivation = Expectancy × Instrumentality × Valence</strong></p>
+     </div><!-- Three Links Explained -->
+     <div class="grid md:grid-cols-3 gap-6 mb-8"><!-- Expectancy -->
+      <div class="bg-white rounded-12 p-6 shadow-lg fade-in">
+       <div class="flex items-center gap-3 mb-4">
+        <div class="w-10 h-10 rounded-full" style="background: rgba(0, 148, 255, 0.1); display: flex; align-items: center; justify-content: center; color: var(--accent-blue); font-weight: 700">
+         1
+        </div>
+        <h3 class="text-lg font-bold text-black">Expectancy</h3>
+       </div>
+       <p class="text-slate-700 mb-4 text-sm leading-relaxed"><strong>"Can I do this?"</strong></p>
+       <p class="text-slate-600 text-sm mb-4">Do employees have the training, tools, and confidence to succeed?</p>
+       <div class="bg-blue-50 rounded-8 p-3 text-xs text-slate-700"><strong>Fix:</strong> Provide resources, training, and mentorship
+       </div>
+      </div><!-- Instrumentality -->
+      <div class="bg-white rounded-12 p-6 shadow-lg fade-in" style="animation-delay: 0.1s">
+       <div class="flex items-center gap-3 mb-4">
+        <div class="w-10 h-10 rounded-full" style="background: rgba(126, 46, 239, 0.1); display: flex; align-items: center; justify-content: center; color: var(--accent-purple); font-weight: 700">
+         2
+        </div>
+        <h3 class="text-lg font-bold text-black">Instrumentality</h3>
+       </div>
+       <p class="text-slate-700 mb-4 text-sm leading-relaxed"><strong>"Will I actually get rewarded?"</strong></p>
+       <p class="text-slate-600 text-sm mb-4">Do employees trust that good performance leads to promised rewards?</p>
+       <div class="bg-purple-50 rounded-8 p-3 text-xs text-slate-700"><strong>Fix:</strong> Deliver on promises and show real examples
+       </div>
+      </div><!-- Valence -->
+      <div class="bg-white rounded-12 p-6 shadow-lg fade-in" style="animation-delay: 0.2s">
+       <div class="flex items-center gap-3 mb-4">
+        <div class="w-10 h-10 rounded-full" style="background: rgba(255, 45, 122, 0.1); display: flex; align-items: center; justify-content: center; color: var(--accent-pink); font-weight: 700">
+         3
+        </div>
+        <h3 class="text-lg font-bold text-black">Valence</h3>
+       </div>
+       <p class="text-slate-700 mb-4 text-sm leading-relaxed"><strong>"Do I want the reward?"</strong></p>
+       <p class="text-slate-600 text-sm mb-4">Are the rewards aligned with what employees actually value?</p>
+       <div class="bg-pink-50 rounded-8 p-3 text-xs text-slate-700"><strong>Fix:</strong> Ask what matters to them and offer choice
+       </div>
+      </div>
+     </div><!-- Action Items -->
+     <div class="bg-slate-800 rounded-12 p-8 mb-8 border-l-4" style="border-left-color: var(--accent-green)">
+      <h3 class="text-xl font-bold text-white mb-6">This Week's Actions</h3>
+      <div class="space-y-4">
+       <div class="flex gap-4">
+        <div style="color: var(--primary-yellow); font-weight: 700; font-size: 20px">
+         →
+        </div>
+        <div>
+         <p class="text-white font-600 mb-1">Audit: Which link is broken for your team?</p>
+         <p class="text-slate-400 text-sm">Low effort? Low trust? Wrong incentives?</p>
+        </div>
+       </div>
+       <div class="flex gap-4">
+        <div style="color: var(--primary-yellow); font-weight: 700; font-size: 20px">
+         →
+        </div>
+        <div>
+         <p class="text-white font-600 mb-1">Ask: "What do you need to succeed?"</p>
+         <p class="text-slate-400 text-sm">Listen to their answer. That's your roadmap.</p>
+        </div>
+       </div>
+       <div class="flex gap-4">
+        <div style="color: var(--primary-yellow); font-weight: 700; font-size: 20px">
+         →
+        </div>
+        <div>
+         <p class="text-white font-600 mb-1">Commit: Deliver on what you promise</p>
+         <p class="text-slate-400 text-sm">Trust is earned through consistent action.</p>
+        </div>
+       </div>
+      </div>
+     </div>
+     <div class="flex gap-4"><button class="btn-primary flex-1 py-3" onclick="goToScene('scene-lab')"> Practice Another Scenario </button> <button class="btn-primary flex-1 py-3" onclick="goToScene('scene-welcome')"> Start Over </button>
+     </div>
+    </div>
+   </div>
+  </div>
+  <script>
+    // Lucide icons setup
+    lucide.createIcons();
+
+    // State management
+    let state = {
+      currentScene: 'scene-welcome',
+      selectedEmployee: null,
+      selectedFix: null,
+      selectedSchedule: null,
+      employees: {
+        A: {
+          name: 'Alex',
+          role: 'Sales Team',
+          issue: 'Low Expectancy',
+          problem: 'Lacks the CRM training and tools needed to convert leads into sales.',
+          correctFix: 'A',
+          fixDescription: {
+            A: 'You provided the training and tools Alex needed to succeed.',
+            B: 'This won\'t help. The problem isn\'t whether Alex trusts the company—it\'s whether Alex can actually do the job.',
+            C: 'This won\'t help. The problem isn\'t what reward Alex wants—it\'s that Alex lacks the ability to perform.'
+          },
+          successMessage: {
+            A: 'With training and tools, Alex now has the confidence and ability to perform. Expectancy is restored!'
+          }
+        },
+        B: {
+          name: 'Blair',
+          role: 'Operations',
+          issue: 'Low Instrumentality',
+          problem: 'Delivered projects early twice but never received the promised bonus. Now lacks trust that effort leads to reward.',
+          correctFix: 'B',
+          fixDescription: {
+            A: 'This won\'t help. Blair already has the skills. The problem is broken trust in the performance-reward link.',
+            B: 'You clarified the performance-reward link and committed to delivering the bonus. Blair now trusts the system again.',
+            C: 'This won\'t help. The problem isn\'t what reward Blair wants—it\'s whether Blair believes the company will deliver it.'
+          },
+          successMessage: {
+            B: 'With trust restored in the performance-reward link, Blair is re-energized to perform. Instrumentality is restored!'
+          }
+        },
+        C: {
+          name: 'Casey',
+          role: 'Product Team',
+          issue: 'Low Valence',
+          problem: 'Won "Employee of the Month" but values work-life balance more than trophies. Current rewards don\'t align with personal priorities.',
+          correctFix: 'C',
+          fixDescription: {
+            A: 'This won\'t help. Casey already has the skills. The problem is that the reward offered doesn\'t matter to Casey.',
+            B: 'This won\'t help. Casey trusts that good work gets rewarded. The problem is that current rewards don\'t align with Casey\'s values.',
+            C: 'You asked Casey what truly matters—flexible hours—and adjusted the reward. Now the incentive is meaningful. Valence is restored!'
+          },
+          successMessage: {
+            C: 'With a reward that truly matters to Casey, motivation is restored. Flexible work hours now feel like a real win. Valence is restored!'
+          }
+        }
+      }
+    };
+
+    // Scene navigation
+    function goToScene(sceneName) {
+      // Hide all scenes
+      document.querySelectorAll('.scene').forEach(scene => {
+        scene.classList.add('hidden');
+      });
+
+      // Show target scene
+      document.getElementById(sceneName).classList.remove('hidden');
+      state.currentScene = sceneName;
+
+      // Reset form states when navigating away
+      if (sceneName === 'scene-lab') {
+        state.selectedFix = null;
+        state.selectedSchedule = null;
+      }
+
+      // Refresh Lucide icons
+      lucide.createIcons();
+
+      // Scroll to top
+      document.querySelector('.app-wrapper').scrollTop = 0;
+    }
+
+    // Employee Selection
+    function selectEmployee(employeeId) {
+      state.selectedEmployee = employeeId;
+      const employee = state.employees[employeeId];
+      
+      // Update diagnosis scene
+      document.getElementById('diagnosis-title').textContent = `Diagnosing ${employee.name}`;
+      document.getElementById('diagnosis-subtitle').textContent = `${employee.role} • ${employee.issue}`;
+      document.getElementById('problem-statement').textContent = employee.problem;
+
+      // Reset chain status
+      resetChain();
+
+      // Show broken link
+      if (employeeId === 'A') {
+        document.getElementById('connector-expectancy').style.background = '#ef4444';
+        document.getElementById('connector-expectancy').style.boxShadow = '0 0 6px #ef4444';
+        document.getElementById('status-expectancy').textContent = 'BROKEN';
+        document.getElementById('status-expectancy').style.color = '#ef4444';
+      } else if (employeeId === 'B') {
+        document.getElementById('connector-instrumentality').style.background = '#ef4444';
+        document.getElementById('connector-instrumentality').style.boxShadow = '0 0 6px #ef4444';
+        document.getElementById('status-instrumentality').textContent = 'BROKEN';
+        document.getElementById('status-instrumentality').style.color = '#ef4444';
+      } else if (employeeId === 'C') {
+        document.getElementById('connector-valence').style.background = '#ef4444';
+        document.getElementById('connector-valence').style.boxShadow = '0 0 6px #ef4444';
+        document.getElementById('status-valence').textContent = 'BROKEN';
+        document.getElementById('status-valence').style.color = '#ef4444';
+      }
+
+      // Reset fix selection
+      state.selectedFix = null;
+      document.querySelectorAll('.btn-option').forEach(btn => btn.classList.remove('selected'));
+
+      // Reset motivation score
+      document.getElementById('motivation-score').textContent = '0';
+
+      goToScene('scene-diagnosis');
+      lucide.createIcons();
+    }
+
+    // Fix selection
+    function selectFix(fixId) {
+      state.selectedFix = fixId;
+      document.querySelectorAll('.btn-option').forEach(btn => btn.classList.remove('selected'));
+      event.target.closest('.btn-option').classList.add('selected');
+    }
+
+    // Submit fix
+    function submitFix() {
+      if (!state.selectedFix) {
+        alert('Please select an intervention first.');
+        return;
+      }
+
+      const employee = state.employees[state.selectedEmployee];
+      const isCorrect = state.selectedFix === employee.correctFix;
+
+      if (!isCorrect) {
+        alert(employee.fixDescription[state.selectedFix]);
+        return;
+      }
+
+      // Correct fix selected
+      document.getElementById('result-title').textContent = `Perfect! ${employee.name} is Fixed`;
+      document.getElementById('success-message').textContent = employee.successMessage[state.selectedFix];
+
+      // Animate arrows
+      setTimeout(() => {
+        document.getElementById('arrow-1').classList.add('arrow-animate');
+      }, 300);
+      setTimeout(() => {
+        document.getElementById('arrow-2').classList.add('arrow-animate');
+      }, 1000);
+      setTimeout(() => {
+        document.getElementById('arrow-3').classList.add('arrow-animate');
+      }, 1700);
+      setTimeout(() => {
+        document.getElementById('final-motivation-score').textContent = '100';
+      }, 2400);
+
+      goToScene('scene-result');
+      lucide.createIcons();
+    }
+
+    // Schedule selection
+    function selectSchedule(scheduleType) {
+      state.selectedSchedule = scheduleType;
+      document.getElementById('schedule-continuous').style.borderLeft = '4px solid transparent';
+      document.getElementById('schedule-variable').style.borderLeft = '4px solid transparent';
+
+      if (scheduleType === 'continuous') {
+        document.getElementById('schedule-continuous').style.borderLeft = '4px solid var(--primary-yellow)';
+        document.getElementById('schedule-continuous').style.boxShadow = '0 8px 24px rgba(255, 230, 0, 0.15)';
+      } else {
+        document.getElementById('schedule-variable').style.borderLeft = '4px solid var(--accent-green)';
+        document.getElementById('schedule-variable').style.boxShadow = '0 8px 24px rgba(141, 222, 0, 0.15)';
+      }
+    }
+
+    // Submit schedule and go to summary
+    function submitSchedule() {
+      if (!state.selectedSchedule) {
+        alert('Please select a reinforcement schedule.');
+        return;
+      }
+      goToScene('scene-summary');
+      lucide.createIcons();
+    }
+
+    // Reset chain display
+    function resetChain() {
+      document.getElementById('connector-expectancy').style.background = '#e2e8f0';
+      document.getElementById('connector-expectancy').style.boxShadow = 'none';
+      document.getElementById('status-expectancy').textContent = 'Expectancy';
+      document.getElementById('status-expectancy').style.color = 'var(--slate-med)';
+
+      document.getElementById('connector-instrumentality').style.background = '#e2e8f0';
+      document.getElementById('connector-instrumentality').style.boxShadow = 'none';
+      document.getElementById('status-instrumentality').textContent = 'Instrumentality';
+      document.getElementById('status-instrumentality').style.color = 'var(--slate-med)';
+
+      document.getElementById('connector-valence').style.background = '#e2e8f0';
+      document.getElementById('connector-valence').style.boxShadow = 'none';
+      document.getElementById('status-valence').textContent = 'Valence';
+      document.getElementById('status-valence').style.color = 'var(--slate-med)';
+    }
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9db3d71e527aba0b',t:'MTc3MzMyOTQyOC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
